@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HereticalSolutions.BeaverDamLoader/HereticalSolutions.BeaverDamLoader.csproj" />
+    <Project Path="src/HereticalSolutions.BeaverDamLoader.Desktop/HereticalSolutions.BeaverDamLoader.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HereticalSolutions.BeaverDamLoader.Tests/HereticalSolutions.BeaverDamLoader.Tests.csproj" />
+  </Folder>
+</Solution>

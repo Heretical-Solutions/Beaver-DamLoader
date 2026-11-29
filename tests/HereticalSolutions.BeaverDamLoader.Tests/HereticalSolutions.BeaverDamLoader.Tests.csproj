@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>HereticalSolutions.BeaverDamLoader.Tests</AssemblyName>
+    <RootNamespace>HereticalSolutions.BeaverDamLoader.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+    <PackageReference Include="Avalonia.Headless.NUnit" />
+    <PackageReference Include="HereticalSolutions.Networking.FileTransfer" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/HereticalSolutions.BeaverDamLoader/HereticalSolutions.BeaverDamLoader.csproj" />
+    <!-- The composition root is where the single-instance catalog lock is enforced, so the tests
+         exercise the real host wiring rather than a re-creation of it. -->
+    <ProjectReference Include="../../src/HereticalSolutions.BeaverDamLoader.Desktop/HereticalSolutions.BeaverDamLoader.Desktop.csproj" />
+  </ItemGroup>
+</Project>

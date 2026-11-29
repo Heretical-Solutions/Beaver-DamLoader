@@ -1,0 +1,36 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pipboy="https://github.com/NeverMorewd/Pipboy.Avalonia"
+             x:Class="HereticalSolutions.BeaverDamLoader.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <!--
+      Product-owned semantic resources. PipboyTheme remains the sole base theme; these keys
+      add the meanings the design requires that the theme does not provide.
+
+      Pipboy.Avalonia 1.1.2 ships PipboyFontFamily but no monospace token, even though the
+      project README documents PipboyFontFamilyMono. The design requires monospace for
+      aligned transfer values, URLs, chunk ranges and identifiers, so the product supplies
+      its own cross-platform stack rather than depending on an undocumented key.
+    -->
+    <FontFamily x:Key="DamLoaderFontFamilyMono">Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, Menlo, Courier New, monospace</FontFamily>
+
+    <!--
+      Chunk cube palette (01-product-design.md 7.3). These are the legacy Dear ImGui RGB
+      roles converted to sRGB, kept as five distinct semantic roles:
+        Pending   (0.30, 0.38, 0.48) -> #4D617A muted slate-blue
+        InFlight  (0.95, 0.72, 0.20) -> #F2B833 amber
+        Written   (0.30, 0.85, 0.45) -> #4DD973 phosphor green
+        Failed    (0.95, 0.30, 0.30) -> #F24D4D red
+        Cancelled (0.40, 0.40, 0.40) -> #666666 dimmed gray
+    -->
+    <SolidColorBrush x:Key="DamLoaderChunkPendingBrush" Color="#4D617A" />
+    <SolidColorBrush x:Key="DamLoaderChunkInFlightBrush" Color="#F2B833" />
+    <SolidColorBrush x:Key="DamLoaderChunkWrittenBrush" Color="#4DD973" />
+    <SolidColorBrush x:Key="DamLoaderChunkFailedBrush" Color="#F24D4D" />
+    <SolidColorBrush x:Key="DamLoaderChunkCancelledBrush" Color="#666666" />
+  </Application.Resources>
+  <Application.Styles>
+    <pipboy:PipboyTheme />
+  </Application.Styles>
+</Application>

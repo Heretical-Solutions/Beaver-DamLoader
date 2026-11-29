@@ -1,0 +1,68 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="HereticalSolutions.BeaverDamLoader.Views.Dialogs.ConfirmDialog"
+        Width="560"
+        SizeToContent="WidthAndHeight"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Title="Confirm">
+  <Window.Styles>
+    <Style Selector="TextBlock.danger">
+      <Setter Property="Foreground" Value="{DynamicResource PipboyErrorBrush}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.danger">
+      <Setter Property="Foreground" Value="{DynamicResource PipboyWarningBrush}" />
+    </Style>
+  </Window.Styles>
+  <Border Background="{DynamicResource PipboyBackgroundBrush}"
+          BorderBrush="{DynamicResource PipboyBorderBrush}"
+          BorderThickness="{DynamicResource PipboyThicknessThin}"
+          Padding="16">
+    <StackPanel Spacing="12">
+      <TextBlock x:Name="Heading"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                 FontSize="{DynamicResource PipboyFontSizeLarge}"
+                 Foreground="{DynamicResource PipboyTextBrush}"
+                 Text="CONFIRM" />
+
+      <TextBlock x:Name="Body"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                 Foreground="{DynamicResource PipboyTextBrush}"
+                 TextWrapping="Wrap"
+                 Text="Are you sure?" />
+
+      <StackPanel x:Name="PathPanel"
+                  Spacing="4">
+        <TextBlock x:Name="PathCaption"
+                   FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                   Foreground="{DynamicResource PipboyTextDimBrush}"
+                   Text="Path" />
+        <SelectableTextBlock x:Name="PathText"
+                             FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                             TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel x:Name="TypedPanel"
+                  Spacing="4"
+                  IsVisible="False">
+        <TextBlock x:Name="TypedCaption"
+                   FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                   Foreground="{DynamicResource PipboyTextDimBrush}"
+                   Text="Type the path exactly to continue" />
+        <TextBox x:Name="TypedPath"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  Spacing="8">
+        <Button x:Name="CancelButton"
+                Content="Cancel"
+                KeyDown="OnCancelKeyDown" />
+        <Button x:Name="ConfirmButton"
+                Content="Confirm"
+                IsEnabled="False" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

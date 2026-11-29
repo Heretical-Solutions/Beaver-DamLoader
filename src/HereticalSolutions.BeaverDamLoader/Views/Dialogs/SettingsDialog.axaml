@@ -1,0 +1,138 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HereticalSolutions.BeaverDamLoader.ViewModels"
+        x:Class="HereticalSolutions.BeaverDamLoader.Views.Dialogs.SettingsDialog"
+        x:DataType="vm:SettingsViewModel"
+        Width="720" Height="640" CanResize="True"
+        WindowStartupLocation="CenterOwner"
+        Title="Settings">
+  <Border Background="{DynamicResource PipboyBackgroundBrush}" Padding="16">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal"
+                  HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+        <Button x:Name="ResetButton" Content="Reset engine to core defaults" />
+        <Button x:Name="CancelButton" Content="Cancel" />
+        <Button x:Name="ApplyButton" Content="Apply" IsEnabled="False" />
+      </StackPanel>
+
+      <ScrollViewer>
+        <StackPanel Spacing="12">
+          <TextBlock Text="DOWNLOADS"
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     Foreground="{DynamicResource PipboyPrimaryBrush}" />
+
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <StackPanel Spacing="3">
+              <TextBlock Text="Default download folder"
+                         FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                         Foreground="{DynamicResource PipboyTextDimBrush}" />
+              <TextBox x:Name="DirectoryBox"
+                       Text="{Binding DefaultDownloadDirectory, Mode=TwoWay}"
+                       FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+            </StackPanel>
+            <Button Grid.Column="1" x:Name="BrowseButton"
+                    Content="Browse…" VerticalAlignment="Bottom" />
+          </Grid>
+
+          <TextBlock Text="STARTUP"
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     Foreground="{DynamicResource PipboyPrimaryBrush}" Margin="0,8,0,0" />
+          <StackPanel Spacing="4" x:Name="StartupPolicyPanel" />
+          <TextBlock Text="Automatic resume only starts valid interrupted ranged downloads, once. Stream, missing-file, unreadable-checkpoint and inconsistent items are never resumed automatically."
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     FontSize="{DynamicResource PipboyFontSizeSmall}"
+                     Foreground="{DynamicResource PipboyTextDimBrush}"
+                     TextWrapping="Wrap" />
+
+          <TextBlock Text="APPEARANCE"
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     Foreground="{DynamicResource PipboyPrimaryBrush}" Margin="0,8,0,0" />
+          <StackPanel Orientation="Horizontal" Spacing="12" x:Name="ThemePanel" />
+          <TextBlock Text="Colour is never the only signal: every control keeps its text label and a visible keyboard focus ring."
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     FontSize="{DynamicResource PipboyFontSizeSmall}"
+                     Foreground="{DynamicResource PipboyTextDimBrush}"
+                     TextWrapping="Wrap" />
+
+          <TextBlock Text="TRANSFER ENGINE"
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     Foreground="{DynamicResource PipboyPrimaryBrush}" Margin="0,8,0,0" />
+          <TextBlock Text="Applied only when no job is queued, probing, downloading, paused, finalizing or verifying. Active and paused runners are never disposed by an apply."
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     FontSize="{DynamicResource PipboyFontSizeSmall}"
+                     Foreground="{DynamicResource PipboyWarningBrush}"
+                     TextWrapping="Wrap" />
+
+          <Grid ColumnDefinitions="260,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                RowSpacing="6" ColumnSpacing="10">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="Chunk size (bytes)"
+                         FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              <NumericUpDown Grid.Row="0" Grid.Column="1" x:Name="ChunkSizeBox"
+                             HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="Channels per job"
+                         FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              <NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="ChannelsBox"
+                             HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="2" Grid.Column="0" Text="I/O buffer (bytes)"
+                         FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              <NumericUpDown Grid.Row="2" Grid.Column="1" x:Name="IoBufferBox"
+                             HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="3" Grid.Column="0" Text="Attempts per chunk"
+                         FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              <NumericUpDown Grid.Row="3" Grid.Column="1" x:Name="RetriesBox"
+                             HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="4" Grid.Column="0" Text="Retry delay cap (ms)"
+                         FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              <NumericUpDown Grid.Row="4" Grid.Column="1" x:Name="RetryDelayBox"
+                             HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="5" Grid.Column="0" Text="Connect timeout (ms)"
+                         FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              <NumericUpDown Grid.Row="5" Grid.Column="1" x:Name="ConnectTimeoutBox"
+                             HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="6" Grid.Column="0" Text="Checkpoint write interval (ms)"
+                         FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              <NumericUpDown Grid.Row="6" Grid.Column="1" x:Name="CheckpointIntervalBox"
+                             HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="7" Grid.Column="0" Text="Default checksum"
+                         FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              <ComboBox Grid.Row="7" Grid.Column="1" x:Name="ChecksumBox"
+                        HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="8" Grid.Column="0" Text="User-Agent"
+                         FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              <TextBox Grid.Row="8" Grid.Column="1" x:Name="UserAgentBox"
+                       FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              <CheckBox Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="2"
+                        x:Name="StreamFallbackBox"
+                        Content="Allow stream fallback"
+                        FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              <CheckBox Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="2"
+                        x:Name="CheckpointsBox"
+                        Content="Write checkpoints (.ftxmeta)"
+                        FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+          </Grid>
+
+          <Border x:Name="WarningPanel" IsVisible="False"
+                  BorderBrush="{DynamicResource PipboyWarningBrush}"
+                  BorderThickness="{DynamicResource PipboyThicknessThin}"
+                  Padding="8">
+            <TextBlock x:Name="WarningText"
+                       FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                       Foreground="{DynamicResource PipboyWarningBrush}"
+                       TextWrapping="Wrap" />
+          </Border>
+
+          <ItemsControl x:Name="ErrorList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}"
+                           FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                           Foreground="{DynamicResource PipboyErrorBrush}"
+                           TextWrapping="Wrap" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</Window>

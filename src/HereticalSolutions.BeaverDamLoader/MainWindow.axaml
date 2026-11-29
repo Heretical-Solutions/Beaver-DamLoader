@@ -1,0 +1,371 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:HereticalSolutions.BeaverDamLoader.Controls"
+        xmlns:vm="using:HereticalSolutions.BeaverDamLoader.ViewModels"
+        x:Class="HereticalSolutions.BeaverDamLoader.MainWindow"
+        x:DataType="vm:MainShellViewModel"
+        Width="1280"
+        MinWidth="900"
+        Height="800"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Title="Beaver DamLoader — Download Operations">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom"
+            Background="{DynamicResource PipboySurfaceBrush}"
+            BorderBrush="{DynamicResource PipboyBorderBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="12,8">
+      <StackPanel Spacing="2">
+        <TextBlock x:Name="StatusText"
+                   Text="{Binding StatusLine}"
+                   FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                   Foreground="{DynamicResource PipboyTextBrush}" />
+        <TextBlock x:Name="NotificationText"
+                   Text="{Binding LatestNotificationText}"
+                   FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                   FontSize="{DynamicResource PipboyFontSizeSmall}"
+                   Foreground="{DynamicResource PipboyTextDimBrush}" />
+      </StackPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Top"
+            IsVisible="{Binding IsCatalogBlocked}"
+            Background="{DynamicResource PipboyErrorBrush}"
+            Padding="12,8">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{Binding CatalogBlockDetail}"
+                   FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                   Foreground="{DynamicResource PipboyBackgroundBrush}"
+                   TextWrapping="Wrap" />
+        <Button x:Name="AcknowledgeCatalogButton"
+                Content="Archive and start a fresh catalog" />
+      </StackPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Top"
+            Background="{DynamicResource PipboySurfaceBrush}"
+            BorderBrush="{DynamicResource PipboyBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="12,8">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBlock Text="BEAVER DAMLOADER"
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     FontSize="{DynamicResource PipboyFontSizeLarge}"
+                     Foreground="{DynamicResource PipboyPrimaryBrush}"
+                     VerticalAlignment="Center" />
+          <TextBlock Text="/ DOWNLOAD OPERATIONS"
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     Foreground="{DynamicResource PipboyTextDimBrush}"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button x:Name="NewDownloadButton"
+                  Content="+ New download"
+                  Command="{Binding NewDownloadCommand}"
+                  ToolTip.Tip="Add a download" />
+          <Button x:Name="ImportButton"
+                  Content="Import"
+                  Command="{Binding ImportCheckpointsCommand}"
+                  ToolTip.Tip="Import checkpoints from a folder you choose" />
+          <Button x:Name="RefreshButton"
+                  Content="Refresh"
+                  Command="{Binding RefreshCommand}"
+                  ToolTip.Tip="Reconcile every download against the disk" />
+          <Button x:Name="SettingsButton"
+                  Content="Settings"
+                  Command="{Binding OpenSettingsCommand}" />
+          <Button x:Name="ClearHistoryButton"
+                  Content="Clear history"
+                  Command="{Binding ClearHistoryCommand}"
+                  ToolTip.Tip="Remove every inactive catalog entry. Files are never deleted." />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid ColumnDefinitions="210,Auto,*">
+      <Border BorderBrush="{DynamicResource PipboyBorderBrush}"
+              BorderThickness="0,0,1,0"
+              Padding="10">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="FILTERS"
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     Foreground="{DynamicResource PipboyTextDimBrush}" Margin="0,0,0,6" />
+
+          <ListBox x:Name="FilterList"
+                   Focusable="True"
+                   DockPanel.Dock="Top"
+                   ItemsSource="{Binding Filters}"
+                   SelectedIndex="{Binding ActiveFilterIndex, Mode=TwoWay}"
+                   Margin="0,0,0,12">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:FilterItemViewModel">
+                <TextBlock Text="{Binding DisplayText}"
+                           FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <TextBlock DockPanel.Dock="Top" Text="SORT"
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     Foreground="{DynamicResource PipboyTextDimBrush}" Margin="0,0,0,6" />
+
+          <ComboBox x:Name="SortBox"
+                    DockPanel.Dock="Top"
+                    ItemsSource="{Binding Sorts}"
+                    SelectedIndex="{Binding ActiveSortIndex, Mode=TwoWay}"
+                    HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SortItemViewModel">
+                <TextBlock Text="{Binding Label}"
+                           FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+
+          <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,12,0,0">
+            <TextBlock Text="{Binding RetainedText}"
+                       FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                       FontSize="{DynamicResource PipboyFontSizeSmall}"
+                       Foreground="{DynamicResource PipboyTextDimBrush}" />
+            <TextBlock Text="{Binding ShownText}"
+                       FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                       FontSize="{DynamicResource PipboyFontSizeSmall}"
+                       Foreground="{DynamicResource PipboyTextDimBrush}" />
+            <TextBlock x:Name="SavingIndicator"
+                       IsVisible="{Binding IsSaving}"
+                       Text="SAVING STATE…"
+                       FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                       Foreground="{DynamicResource PipboyWarningBrush}" />
+          </StackPanel>
+
+          <ItemsControl x:Name="NotificationList"
+                        DockPanel.Dock="Bottom"
+                        ItemsSource="{Binding Notifications}"
+                        Margin="0,12,0,0"
+                        MaxHeight="170">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:NotificationItem">
+                <TextBlock Text="{Binding Text}"
+                           FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                           FontSize="{DynamicResource PipboyFontSizeXSmall}"
+                           Foreground="{DynamicResource PipboyTextDimBrush}"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,3" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
+      </Border>
+
+      <GridSplitter Grid.Column="1" Width="1"
+                    ResizeDirection="Columns"
+                    ResizeBehavior="PreviousAndNext" />
+
+      <Grid Grid.Column="2" RowDefinitions="Auto,3*,2*">
+        <Border Grid.Row="0"
+                BorderBrush="{DynamicResource PipboyBorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="10,8">
+          <TextBox x:Name="SearchBox"
+                   PlaceholderText="Search name, URL, destination or status"
+                   Text="{Binding SearchText, Mode=TwoWay}"
+                   FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+        </Border>
+
+        <ListBox x:Name="CatalogList"
+                 Focusable="True"
+                 Grid.Row="1"
+                 ItemsSource="{Binding VisibleRows}"
+                 SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:CatalogRowViewModel">
+              <Grid ColumnDefinitions="*,170,150,120" Margin="0,3">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding Title}" FontWeight="Bold"
+                             Foreground="{DynamicResource PipboyTextBrush}" />
+                  <TextBlock Text="{Binding UrlText}"
+                             FontSize="{DynamicResource PipboyFontSizeXSmall}"
+                             Foreground="{DynamicResource PipboyTextDimBrush}"
+                             TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="{Binding StatusLabel}"
+                             Foreground="{DynamicResource PipboyPrimaryBrush}" />
+                  <ProgressBar IsVisible="{Binding IsDeterminate}"
+                               Value="{Binding ProgressPercent}"
+                               Maximum="100" Height="6" />
+                  <TextBlock IsVisible="{Binding !IsDeterminate}"
+                             Text="size unknown"
+                             FontSize="{DynamicResource PipboyFontSizeXSmall}"
+                             Foreground="{DynamicResource PipboyTextDimBrush}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Spacing="2">
+                  <TextBlock Text="{Binding CounterText}"
+                             FontSize="{DynamicResource PipboyFontSizeXSmall}" />
+                  <TextBlock FontSize="{DynamicResource PipboyFontSizeXSmall}"
+                             Foreground="{DynamicResource PipboyTextDimBrush}">
+                    <Run Text="{Binding SpeedText}" /><Run Text=" · " /><Run Text="{Binding EtaText}" />
+                  </TextBlock>
+                </StackPanel>
+
+                <ctl:ChunkCubeMap Grid.Column="3"
+                                  x:Name="RowCubes"
+                                  IsStrip="True"
+                                  Projection="{Binding Chunks}"
+                                  MaxHeight="14"
+                                  VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <TabControl Grid.Row="2"
+                    Focusable="True"
+                    x:Name="DetailsTabs"
+                    DataContext="{Binding Details}"
+                    Padding="0">
+          <TabItem Header="Overview" x:Name="OverviewTab">
+            <Grid Margin="12" RowDefinitions="Auto,*">
+              <WrapPanel Grid.Row="0" Orientation="Horizontal"
+                         Margin="0,0,0,10">
+                <Button Content="Pause" Margin="0,0,6,0"
+                        Command="{Binding $parent[Window].DataContext.PauseSelectedCommand}"
+                        IsEnabled="{Binding CanPause}" />
+                <Button Content="Resume" Margin="0,0,6,0"
+                        Command="{Binding $parent[Window].DataContext.ResumeSelectedCommand}"
+                        IsEnabled="{Binding CanResume}" />
+                <Button Content="Restart" Margin="0,0,6,0"
+                        Command="{Binding $parent[Window].DataContext.RetrySelectedCommand}"
+                        IsEnabled="{Binding CanRetry}" />
+                <Button Content="Cancel (keep)" Margin="0,0,6,0"
+                        Command="{Binding $parent[Window].DataContext.CancelKeepingPartialCommand}"
+                        IsEnabled="{Binding CanCancel}" />
+                <Button Content="Cancel (delete)" Margin="0,0,6,0"
+                        Command="{Binding $parent[Window].DataContext.CancelDeletingPartialCommand}"
+                        IsEnabled="{Binding CanCancel}" />
+                <Button Content="Remove from history" Margin="0,0,6,0"
+                        Command="{Binding $parent[Window].DataContext.RemoveFromHistoryCommand}"
+                        IsEnabled="{Binding CanRemoveFromHistory}" />
+                <Button Content="Delete artifacts" Margin="0,0,6,0"
+                        Command="{Binding $parent[Window].DataContext.DeleteArtifactsCommand}"
+                        IsEnabled="{Binding CanDeleteArtifacts}" />
+                <Button Content="Open file" Margin="0,0,6,0"
+                        Command="{Binding $parent[Window].DataContext.OpenFileCommand}"
+                        IsEnabled="{Binding CanOpenFile}" />
+                <Button Content="Open folder" Margin="0,0,6,0"
+                        Command="{Binding $parent[Window].DataContext.OpenContainingFolderCommand}"
+                        IsEnabled="{Binding CanOpenContainingFolder}" />
+                <Button Content="Copy URL"
+                        Command="{Binding $parent[Window].DataContext.CopyUrlCommand}"
+                        IsEnabled="{Binding CanCopyUrl}" />
+              </WrapPanel>
+
+              <ScrollViewer Grid.Row="1">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{Binding Title}"
+                             FontSize="{DynamicResource PipboyFontSizeLarge}"
+                             Foreground="{DynamicResource PipboyTextBrush}" />
+                  <TextBlock Text="{Binding StatusLabel}"
+                             Foreground="{DynamicResource PipboyPrimaryBrush}" />
+
+                  <ctl:ChunkCubeMap x:Name="OverviewCubes"
+                                    Projection="{Binding ChunkProjection}"
+                                    MaxHeight="120" />
+
+                  <TextBlock IsVisible="{Binding HasChunkExplanation}"
+                             Text="{Binding ChunkExplanation}"
+                             FontSize="{DynamicResource PipboyFontSizeSmall}"
+                             Foreground="{DynamicResource PipboyTextDimBrush}"
+                             TextWrapping="Wrap" />
+
+                  <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                        RowSpacing="3">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Progress"
+                               Foreground="{DynamicResource PipboyTextDimBrush}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ProgressText}" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Bytes"
+                               Foreground="{DynamicResource PipboyTextDimBrush}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CounterText}" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Speed"
+                               Foreground="{DynamicResource PipboyTextDimBrush}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SpeedText}" />
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Remaining"
+                               Foreground="{DynamicResource PipboyTextDimBrush}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding EtaText}" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Size"
+                               Foreground="{DynamicResource PipboyTextDimBrush}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SizeText}" />
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Chunks"
+                               Foreground="{DynamicResource PipboyTextDimBrush}" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding ChunkText}" />
+                  </Grid>
+
+                  <TextBlock Text="{Binding ModeText}"
+                             FontSize="{DynamicResource PipboyFontSizeSmall}"
+                             Foreground="{DynamicResource PipboyTextDimBrush}"
+                             TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding ArtifactText}"
+                             FontSize="{DynamicResource PipboyFontSizeSmall}"
+                             TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding ResumeText}"
+                             FontSize="{DynamicResource PipboyFontSizeSmall}"
+                             Foreground="{DynamicResource PipboyTextDimBrush}"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+          </TabItem>
+
+          <TabItem Header="Chunks" x:Name="ChunksTab">
+            <ctl:ChunkInspectorView x:Name="ChunkInspector" />
+          </TabItem>
+
+          <TabItem Header="Log" x:Name="LogTab">
+            <DockPanel Margin="12">
+              <TextBlock DockPanel.Dock="Top"
+                         Text="{Binding ErrorSummary}"
+                         Foreground="{DynamicResource PipboyErrorBrush}"
+                         TextWrapping="Wrap" Margin="0,0,0,8" />
+              <TextBox x:Name="LogText"
+                       IsReadOnly="True"
+                       TextWrapping="Wrap"
+                       AcceptsReturn="True"
+                       FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                       Text="{Binding ErrorDetail}" />
+            </DockPanel>
+          </TabItem>
+
+          <TabItem Header="Details" x:Name="DetailsTab">
+            <ScrollViewer Margin="12">
+              <StackPanel Spacing="6">
+                <TextBlock Text="IDENTITY" Foreground="{DynamicResource PipboyTextDimBrush}" />
+                <TextBlock Text="{Binding DownloadIdText, StringFormat='DownloadId (stable): {0}'}" />
+                <TextBlock Text="{Binding JobIdText, StringFormat='Runtime job id: {0}'}" />
+                <TextBlock Text="{Binding AttemptText, StringFormat='Attempts: {0}'}" />
+
+                <TextBlock Text="TRANSFER" Foreground="{DynamicResource PipboyTextDimBrush}" Margin="0,8,0,0" />
+                <SelectableTextBlock Text="{Binding UrlText, StringFormat='Source: {0}'}" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding DestinationText, StringFormat='Destination: {0}'}" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding CheckpointPathText, StringFormat='Checkpoint: {0}'}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CheckpointText, StringFormat='State: {0}'}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ResolvedUrlText, StringFormat='Resolved URL: {0}'}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding EngineText, StringFormat='Engine: {0}'}" />
+
+                <TextBlock Text="TIMES" Foreground="{DynamicResource PipboyTextDimBrush}" Margin="0,8,0,0" />
+                <TextBlock Text="{Binding CreatedText, StringFormat='Created: {0}'}" />
+                <TextBlock Text="{Binding UpdatedText, StringFormat='Updated: {0}'}" />
+                <TextBlock Text="{Binding CompletedText, StringFormat='Completed: {0}'}" />
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</Window>

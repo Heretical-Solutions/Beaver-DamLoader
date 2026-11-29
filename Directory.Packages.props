@@ -1,0 +1,28 @@
+<Project>
+  <ItemGroup>
+    <!-- Approved UI baseline (02-implementation-specification.md section 2). -->
+    <PackageVersion Include="Avalonia" Version="12.1.1" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.1.1" />
+    <PackageVersion Include="Pipboy.Avalonia" Version="1.1.2" />
+
+    <!-- Approved MVVM baseline: helpers only, no general DI container (BD-17). -->
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+
+    <!-- Approved transfer engine, consumed strictly as a package (BD-05). -->
+    <PackageVersion Include="HereticalSolutions.Networking.FileTransfer" Version="0.1.0-alpha.1" />
+
+    <!-- Framework-style test stack plus Avalonia headless UI tests.
+
+         NUnit is pinned to 4.5.1 rather than the Framework product's 3.14.0 because the
+         approved Avalonia.Headless.NUnit 12.1.1 requires NUnit >= 4.5.1. The initial
+         restore of the approved combination failed with NU1605 (package downgrade of NUnit
+         from 4.5.1 to 3.14.0), so the two pins cannot coexist at 3.14.0. The headless pin is
+         the approved baseline number, so it wins; the Framework-style stack shape (NUnit +
+         NUnit3TestAdapter + Microsoft.NET.Test.Sdk, centrally pinned and locked) is kept.
+         Test-only dependencies; nothing here is shipped in the product packages. -->
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="NUnit" Version="4.5.1" />
+    <PackageVersion Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageVersion Include="Avalonia.Headless.NUnit" Version="12.1.1" />
+  </ItemGroup>
+</Project>
