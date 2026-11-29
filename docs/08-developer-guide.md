@@ -277,6 +277,33 @@ committed and no machine-specific feed path is configured.
 Because the product repository is standalone, after registration the Framework checkout will not
 be a sibling; the root must then be passed explicitly or through the environment variable.
 
+### Why the pack step also refreshes the lock files
+
+`.nupkg` bytes are **not** reproducible. Every pack injects a randomly named OPC part under
+`package/services/metadata/core-properties/`, referenced from `_rels/.rels`, and stamps entry
+timestamps, so the same Framework revision packed on two machines yields the same file size but a
+different SHA-256. `/p:Deterministic=true` and `/p:ContinuousIntegrationBuild=true` do not change
+this, and NU1403 is an error that `NoWarn` cannot suppress — it fires on plain restore, not only
+under `--locked-mode`.
+
+That makes the committed lock `contentHash` values a snapshot of one machine's pack. So
+`eng/pack-framework-feed.sh` does three things in order:
+
+1. **Refuses a dirty tree** over `modules/Networking.FileTransfer` and `modules/Logging.Interfaces`,
+   because provenance is meaningless if the packed sources are not the recorded revision.
+2. **Verifies logical content** against `packaging/first-party-provenance.json`. The digest hashes
+   entry names and bytes while skipping the random OPC part and normalising the `_rels` reference
+   that points at it, so it is stable across machines while still sensitive to a real change in
+   the packaged assembly. `eng/package-provenance.py selftest` pins both halves of that property.
+3. **Refreshes the locks** with `dotnet restore --force-evaluate`, which rewrites
+   `packages.lock.json` to describe the bytes just produced. Deleting the locks also works, but
+   `--force-evaluate` does not discard the committed files.
+
+The consequence to keep in mind: the lock pins versions and dependency graphs, but first-party
+*byte* attestation is the provenance record's job. Publishing the packages to an approved
+immutable feed would restore full lock authority and remove the refresh step; that needs separate
+authorization and is deliberately not done here.
+
 ## 13. Testing structure
 
 | Category | Count | What it proves |

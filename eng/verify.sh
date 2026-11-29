@@ -75,6 +75,10 @@ if [[ ! -d "$FEED" ]] || ! feed_has_engine "$FEED" >/dev/null; then
 	exit 2
 fi
 
+# Confirm the feed holds the approved engine content, not merely some engine package. Package
+# bytes are not reproducible, so this checks logical content against the committed record.
+python3 "$ROOT/eng/package-provenance.py" verify --feed "$FEED"
+
 printf '\n== clean build output ==\n'
 
 rm -rf -- \
@@ -91,6 +95,10 @@ mkdir -p -- "$RESULTS"
 printf '\n== SDK and package policy ==\n'
 
 python3 "$ROOT/eng/check-sdk-policy.py"
+
+# The provenance digest must be stable across NuGet's randomised parts and still sensitive to a
+# real content change, otherwise the first-party package check is worthless.
+python3 "$ROOT/eng/package-provenance.py" selftest
 
 printf '\n== restore (locked: %s) ==\n' "${RESTORE_FLAGS[*]:-no}"
 

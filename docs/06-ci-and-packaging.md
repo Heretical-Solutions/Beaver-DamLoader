@@ -12,7 +12,7 @@ hardcodes a developer path.
 
 | Script | Purpose |
 |---|---|
-| `eng/pack-framework-feed.sh [framework-root]` | Packs the exact Framework revision into the ignored local feed (BD-05). Prints the Framework root and revision. |
+| `eng/pack-framework-feed.sh [framework-root]` | Packs the exact Framework revision into the ignored local feed (BD-05), refuses a dirty Framework tree over the packed modules, verifies the packages against `packaging/first-party-provenance.json`, and refreshes the lock files with `--force-evaluate`. Prints the Framework root and revision. |
 | `eng/verify.sh [--locked] [--quick]` | Policy checks, locked restore, Release build, workflow graph validation, all tests, TRX evidence, per-category totals. |
 | `eng/publish.sh <rid\|all> [--no-build]` | Restores the publish graph once, builds, publishes self-contained folders, inspects each, then bundles/checksums/manifests. |
 | `eng/check-sdk-policy.py [--ci]` | SDK pin, installed SDK, central pinning, no floating versions, committed locks, RID declarations, no single-file/trim/AOT, CI image consistency, no machine-specific paths, no Framework project references. |
@@ -39,6 +39,19 @@ platform and Skia renderer need (`libfontconfig1`, `libfreetype6`, `libx11-6`, `
 `libxrandr2`, `libxi6`, `libgl1`, `libstdc++6`), then asserts at build time that
 `dotnet --version` is exactly `10.0.301`, `python3 --version` is exactly `Python 3.12.3`, and the
 Python standard-library modules the checkers import are present. So no step installs a toolchain.
+
+`packaging/first-party-provenance.json` records the pinned Framework revision and the **logical
+content digest** of each first-party package. It exists because `.nupkg` bytes are not
+reproducible — every pack stamps a randomly named OPC metadata part — so committed lock
+`contentHash` values describe one machine's pack and a consumer that repacks gets NU1403. The
+digest ignores the random part and entry timestamps while staying sensitive to a real change in
+the packaged assembly, which is what makes it usable as an approval record; `eng/verify.sh` runs
+`eng/package-provenance.py selftest` to pin that property and verifies the feed against the record
+before restoring. See `docs/08-developer-guide.md` §12.
+
+A pipeline that packs from source must run `eng/pack-framework-feed.sh` before `eng/verify.sh`,
+which is why `verify.sh` fails loudly on a missing or unapproved feed instead of restoring
+something unexpected.
 
 `packaging/ci-image.json` records the immutable provenance:
 
