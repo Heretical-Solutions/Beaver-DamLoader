@@ -1,0 +1,31 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Ll]og[sS]/
+
+# Product-generated artifacts: local feeds, generated packages, test results,
+# RID-specific publications, archives, checksums and build manifests.
+# Committed lock files (packages.lock.json) live beside the projects and are NOT ignored.
+artifacts/
+
+# Test-runner output that lands outside artifacts/, including VSTest blame-hang dumps.
+# A hang dump is a full process image (hundreds of MB) and carries absolute local paths.
+[Tt]est[Rr]esults/
+*.dmp
+*.sequence.xml
+
+# IDE / tooling
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local, non-committed credential material
+*.nuget.props
+.editorconfig.bak
