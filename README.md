@@ -37,6 +37,8 @@ disable .NET telemetry.
 ```bash
 # 1. Make the first-party engine available as a package (BD-05). The Framework revision is
 #    packed into an ignored local feed; the product never uses a project or source reference.
+#    This also verifies the packages against packaging/first-party-provenance.json and refreshes
+#    the lock files, because .nupkg bytes are not reproducible across machines.
 eng/pack-framework-feed.sh [framework-root]     # or set HERETICAL_FRAMEWORK_ROOT
 
 # 2. Full verification: policy checks, locked restore, Release build, workflow graph check,

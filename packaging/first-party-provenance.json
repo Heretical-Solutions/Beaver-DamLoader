@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Logical content digests for the first-party packages this product consumes from an ignored local feed. .nupkg bytes are not reproducible across machines, so lock-file contentHash values cannot be honoured by a consumer that repacks. These digests ignore the random OPC metadata part and entry timestamps and therefore are.",
+  "frameworkRevision": "865267b8ef61f8f74289d548b5175b9b566297fc",
+  "note": "Initial baseline. Networking.FileTransfer and Logging.Interfaces sources are identical between 3c4181c (the revision the first release was verified against) and 865267b; intervening Framework commits touch only other modules and documentation.",
+  "packages": {
+    "HereticalSolutions.Logging.Interfaces": {
+      "version": "0.1.0-alpha.1",
+      "logicalSha256": "ac72786ffa96ede9e53e3f5b9476e62239c31b1857f0849c974935b461fc0a1d",
+      "byteSize": 17480
+    },
+    "HereticalSolutions.Networking.FileTransfer.Interfaces": {
+      "version": "0.1.0-alpha.1",
+      "logicalSha256": "129551120cc67c588e7d9feeac0ca4610059cc6fb6e605990da8d053f0e45f62",
+      "byteSize": 31675
+    },
+    "HereticalSolutions.Networking.FileTransfer": {
+      "version": "0.1.0-alpha.1",
+      "logicalSha256": "720941ff31b2da68c8aab59607f522d8dcc6f43b3a652f901c6c06f7d7434eff",
+      "byteSize": 106945
+    }
+  }
+}

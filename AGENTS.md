@@ -80,6 +80,16 @@ Read before working: `README.md`, `docs/01-product-design.md`,
   because an exclusively-locked file cannot also be read. A refused second instance shows
   `SecondInstanceWindow` and exits with code 2 having opened nothing; URL-forwarding IPC stays out
   of scope.
+- **First-party packages are consumed from an ignored local feed, and package bytes are not
+  reproducible.** NuGet stamps a randomly named OPC part into every `.nupkg`, so the same Framework
+  revision packed on two machines yields different byte hashes and committed lock `contentHash`
+  values cannot be honoured by a consumer that repacks (NU1403, an error `NoWarn` cannot suppress;
+  `/p:Deterministic=true` and `/p:ContinuousIntegrationBuild=true` do not help). Therefore
+  `eng/pack-framework-feed.sh` refuses to pack from a dirty Framework tree, verifies the produced
+  packages against `packaging/first-party-provenance.json` — logical content digests that ignore
+  the random part and entry timestamps and therefore *are* stable — and then refreshes the lock
+  files with `dotnet restore --force-evaluate`. Do not "fix" NU1403 by dropping committed locks,
+  committing `.nupkg` files, or switching to project references; all three are prohibited.
 - **Never hardcode a developer path.** No `/SSD1`, `/home`, a Windows user directory, or any
   machine-specific location in source, scripts, config or docs. Data lives under the per-user
   OS application-data directory with `BeaverDamLoader` as the product segment;
@@ -116,7 +126,7 @@ All commands run from this product root, resolve their own repository root, defa
 cache to `artifacts/nuget-packages/`, and disable .NET telemetry and the first-run logo.
 
 ```bash
-eng/pack-framework-feed.sh [framework-root]   # populate the ignored local feed (BD-05)
+eng/pack-framework-feed.sh [framework-root]   # pack + verify provenance + refresh locks (BD-05)
 eng/verify.sh                                 # policy + locked restore + Release build + all tests
 eng/verify.sh --quick                         # skip the real-core loopback category
 eng/publish.sh <rid|all>                      # self-contained folders, archives, SHA256SUMS, manifest
@@ -144,6 +154,10 @@ woodpecker-cli lint .woodpecker/validate.yaml
   binary as a failure.
 - Provenance must not degrade silently: `eng/package-artifacts.py` fails outright when `CI` is
   set and the source commit is unresolvable, and records the reason in the manifest otherwise.
+- `eng/verify.sh` runs `eng/package-provenance.py selftest`, which pins the digest normaliser.
+  Relationship targets carry a leading slash, so a prefix test written against the entry name
+  fails silently and the random part name leaks into the digest, making every pack look like a
+  content change. That defect was found and is pinned by the self-test.
 - Test categories: `Unit` for application logic, `Integration` for real-core loopback over a
   real socket and real files, `Ui` for headless shell and control tests. Automated tests never
   touch the public internet and never read or write a developer's real catalog: the loopback

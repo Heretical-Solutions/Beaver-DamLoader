@@ -328,6 +328,164 @@ corrupted its own defaults.
 - **Cross-RID native payload differences were verified by inspection, not execution** on
   Windows/macOS.
 
+## 9a. Clean-consumer path — executed, and the blocker it found
+
+The handoff requires the package-consumer path to be *proved*, not asserted. It was run against
+the **published** repository after PR #1 merged, from a fresh clone with no Framework sibling:
+
+```bash
+git clone https://github.com/Heretical-Solutions/Beaver-DamLoader.git
+dotnet restore BeaverDamLoader.slnx
+```
+
+**Result: restore fails.** `NU1301` — the configured local feed does not exist, because
+`artifacts/local-feed/` is ignored and is therefore absent from the clone. That failure is the
+designed behaviour of `NuGet.config`: a missing first-party feed must fail loudly rather than
+silently substitute a version or fall back to source.
+
+Running the documented pack step next makes the real problem visible:
+
+```bash
+./eng/pack-framework-feed.sh <framework-root>
+dotnet restore BeaverDamLoader.slnx        # NU1403 × 12
+```
+
+`NU1403: Package content hash validation failed` for all three first-party packages. The
+committed `packages.lock.json` files record a `contentHash` per package, and **NuGet `.nupkg`
+bytes are not reproducible**. Measured, not assumed:
+
+- Packing the same Framework revision twice gives the same file size but different SHA-512.
+- The differing bytes are a randomly named OPC part,
+  `package/services/metadata/core-properties/<guid>.psmdcp`, referenced from `_rels/.rels`, plus
+  entry timestamps.
+- `/p:ContinuousIntegrationBuild=true`, `/p:Deterministic=true` and both together do **not**
+  stabilise the package bytes.
+- `NoWarn=NU1403` does not suppress it; NU1403 is an error, and it fires on plain restore too,
+  not only under `--locked-mode`.
+- Deleting the lock files and restoring regenerates them cleanly, and `--locked-mode` then
+  succeeds — so the lock is refreshable, but the committed hashes are a snapshot of one machine's
+  pack and are stale for every other consumer the moment anyone repacks.
+
+### Correction to earlier evidence
+
+The §4 and §6 in-image runs mounted this workspace, so `artifacts/local-feed/` was present with
+the **original** `.nupkg` bytes. Those runs therefore prove *the build and tests pass against the
+exact packages this machine produced*. They do **not** prove a clean consumer can restore, and
+this record previously implied more than that. The distinction matters and is now stated.
+
+### Resolution applied
+
+The conflict is real, but the consumer path is now provably usable without weakening either
+requirement, by separating *what* is locked from *how bytes are stamped*:
+
+1. `packaging/first-party-provenance.json` records the pinned Framework revision plus a
+   **logical content digest** per first-party package. The digest hashes entry names and contents
+   while ignoring the random OPC part, its `_rels` reference and entry timestamps, so it is stable
+   across machines — verified by packing the same revision in two isolated environments
+   (separate `NUGET_PACKAGES`, separate `HOME`) and confirming identical digests for all three
+   packages.
+2. `eng/pack-framework-feed.sh` now refuses to pack from a dirty Framework tree over the packed
+   modules, verifies the produced packages against that record, and then refreshes the lock files
+   with `dotnet restore --force-evaluate`. That clears NU1403 without deleting the committed
+   locks, and `--locked-mode` restores cleanly afterwards.
+3. `eng/verify.sh` runs the provenance check on the feed and a `selftest` that pins the
+   normaliser, so a regression that makes the digest unstable fails the build rather than quietly
+   approving anything.
+
+`NoWarn=NU1403` was tested and does not work: NU1403 is an error, and it fires on plain restore,
+not only under `--locked-mode`.
+
+### The residual limitation, stated plainly
+
+The committed lock hashes still describe one machine's pack. A consumer who repacks gets a
+different byte hash and must run the documented pack step, which refreshes the lock. So the lock
+file pins **versions and dependency graphs** (its real value) but does not, and cannot, attest
+first-party package bytes in this arrangement; the provenance record does that instead.
+
+The stronger fix remains available and is **not applied** because it needs separate authorization:
+publishing the three first-party packages to an approved immutable feed (the Framework already
+documents GitHub Packages as separately approved). On an immutable remote feed the byte hashes are
+identical for every consumer, `--locked-mode` needs no refresh step, and the lock regains full
+authority. Probes during this verification found the package on neither nuget.org (404) nor
+GitHub Packages (`NAME_UNKNOWN`).
+
+### A second masking effect, found by checking rather than assuming
+
+After adding the lock refresh, a local `--locked-mode` restore reported CLEAN while the committed
+hash demonstrably did **not** match the package on disk. The global packages folder still held
+the original pack, and NuGet validates the lock against the package in that folder rather than the
+one in the feed — so a stale cached copy satisfied the hash and hid the mismatch. The same
+mechanism made this machine's runs look greener than they were.
+
+`eng/pack-framework-feed.sh` therefore removes the three first-party package folders from
+`NUGET_PACKAGES` before refreshing, and then asserts that every committed `contentHash` equals the
+SHA-512 of the packed bytes, failing loudly if it does not. That is what makes the local and
+isolated results agree.
+
+### Why this could not simply be patched away
+
+Two approved requirements cannot both hold while the engine package exists only in an ignored
+local feed:
+
+1. **BD-05** — consume `HereticalSolutions.Networking.FileTransfer` as a NuGet package; never a
+   project reference, never linked Framework source, never a committed `.nupkg` or
+   machine-specific feed.
+2. **Baseline** — central package versions with committed lock files.
+
+The Framework avoids this because its modules use `ProjectReference` internally, so its committed
+locks only ever cover remote-feed packages. This product is the first consumer of its own
+packaging model, and nothing here can satisfy both clauses without either committing generated
+packages (forbidden) or dropping committed locks (against the baseline). Per the handoff this is
+reported with evidence instead of being resolved by silently choosing a different architecture.
+
+### What is achievable
+
+Content-level provenance **is** reproducible even though package bytes are not. Normalising away
+the random OPC part and its `_rels` reference, then hashing sorted entry names and contents,
+gives one identical digest across independent packs of the same revision:
+
+```text
+det1  106921 bytes  a4df3ed8d8c88150025cfee7436e78d6…
+det2  106921 bytes  a4df3ed8d8c88150025cfee7436e78d6…
+dt-a  106923 bytes  a4df3ed8d8c88150025cfee7436e78d6…
+dt-b  106921 bytes  a4df3ed8d8c88150025cfee7436e78d6…
+```
+
+So a committed provenance record (pinned Framework revision plus these logical digests, verified
+by `eng/pack-framework-feed.sh`) can assure consumers that the package *contents* are the
+approved ones, independent of who packed them. That strengthens any of the resolutions below but
+does not by itself remove the NU1403 conflict.
+
+### Clean-consumer proof after the fix
+
+A fresh clone of the merged repository, with an empty isolated package cache and an isolated
+`HOME`, then the documented flow:
+
+```text
+$ git clone https://github.com/Heretical-Solutions/Beaver-DamLoader.git
+$ dotnet restore BeaverDamLoader.slnx                       # NU1301, by design
+$ ./eng/pack-framework-feed.sh <framework-root>
+  Framework revision: 865267b8ef61f8f74289d548b5175b9b566297fc
+  Provenance OK: 3 first-party packages match the approved logical content
+  == refresh lock files against the packed bytes ==
+$ dotnet restore BeaverDamLoader.slnx                       # no NU errors
+$ dotnet restore BeaverDamLoader.slnx --locked-mode         # CLEAN
+$ dotnet build BeaverDamLoader.slnx -c Release --warnaserror
+  0 Warning(s)  0 Error(s)
+$ ./eng/verify.sh
+  Provenance OK: 3 first-party packages match the approved logical content
+  package-provenance self-test OK
+  damloader.trx [all]: total 518, passed 518, failed 0, skipped 0
+  verify passed
+```
+
+Run with an empty package cache and an isolated `HOME`, so nothing from this machine's cache could
+satisfy the restore. `0 Warning(s)` from the `--warnaserror` build.
+
+So the published repository is independently buildable and testable from a clean clone. The fix
+landed after PR #1 merged, so it ships as PR #2; the merged `master` at the time of the clean-clone
+test still required the refresh step manually and produced NU1403 without it.
+
 ## 10. Git scope and authorization boundaries
 
 ```text
@@ -390,6 +548,9 @@ separately gated on explicit owner authorization.
 | Single-instance / catalog lock with second-instance message | **Done** (§6a) |
 | Remote Woodpecker pipeline execution | **Pending** (§7) |
 | Windows and macOS launch verification | **Pending** (§7) |
+| Independently buildable from a fresh clone | **Done** (§9a): provenance record plus lock refresh in the documented pack step; verified in a clean clone with an isolated cache. Full lock authority still needs an approved immutable feed |
 
-The release bar is met except for the two remaining rows above, each blocked by an environment or
-authorization boundary rather than by an unresolved design question.
+The release bar is met except for the two remaining rows above, both blocked by an environment or
+authorization boundary. The lock-hash conflict (§9a) is resolved for consumers by provenance plus
+a documented lock refresh; restoring full lock authority needs an approved immutable feed, which
+is separately gated and deliberately not done unilaterally.

@@ -119,12 +119,12 @@
       "HereticalSolutions.Logging.Interfaces": {
         "type": "Transitive",
         "resolved": "0.1.0-alpha.1",
-        "contentHash": "PzqBWhyAZf3GkGjBiHzVvTwXPJqD/tKILdO7YT2EjdevRNnWFOTQBzJ5d3kdMI8t+ZzHb9NUyjQys5DJpT9lHA=="
+        "contentHash": "3evX0gk4eDQAOIC/gZftOkx9LRhFL4FfGKR78/+1iCGjRB6RjWyMzK4aBCkrnLLIBhCQy+tXeg7EyxAClprOeA=="
       },
       "HereticalSolutions.Networking.FileTransfer.Interfaces": {
         "type": "Transitive",
         "resolved": "0.1.0-alpha.1",
-        "contentHash": "MhsW2daNbjPFFOSvElgWOZ35bQZIKje/N6MLvkTjkXhrp0Imixy7DKXX4NOpyGOnkm9DrN6KoKqdpvi5u3BXXg=="
+        "contentHash": "WJWCzGtCJCxzIvb2mTfvcF29zjUvIkvuGFbA1LxDiCAEdwG4cDzDjnAwgsas3khqnpu/nCHCnhp/ROrzhnkfyw=="
       },
       "MicroCom.Runtime": {
         "type": "Transitive",
@@ -210,7 +210,7 @@
         "type": "CentralTransitive",
         "requested": "[0.1.0-alpha.1, )",
         "resolved": "0.1.0-alpha.1",
-        "contentHash": "Ur+QrM5WNdHssaqTu0XZeXSbkwrKJ5bG6nh2aDBlJTJH8RFxyuOWX0CHKAsnaexpCqWKtFGAVLo8Phhijs1sMQ==",
+        "contentHash": "gLRiUyGJD//wt5ytMyzx+9X53S/T8io1egZYTxX9ND7boeme5BGKhEqJECx9uG3RDXEvBny7bye5wIJvyWPrvg==",
         "dependencies": {
           "HereticalSolutions.Logging.Interfaces": "0.1.0-alpha.1",
           "HereticalSolutions.Networking.FileTransfer.Interfaces": "0.1.0-alpha.1"
