@@ -1,0 +1,37 @@
+# Beaver DamLoader local-only validation. Trigger manually from the reviewed commit/branch,
+# or on the product's cron schedule. No registry-write, release, signing, deployment or
+# Docker-socket access is used.
+#
+# The image is a prebuilt, immutable, product-specific image. It is built once per agent by
+# eng/build-ci-image.sh and verified by eng/check-ci-image.sh; the pipeline never builds it and
+# never installs a toolchain during a step. pull:false keeps that guarantee explicit.
+#
+# Graph: verify -> build-executables. Nothing publishes artifacts anywhere; both steps leave
+# their outputs in the pipeline workspace under artifacts/.
+when:
+  event: [manual, cron]
+
+labels:
+  platform: linux/amd64
+  backend: docker
+  zone: local-checks
+
+steps:
+  verify:
+    image: heretical-beaver-damloader-ci:0.1.0
+    pull: false
+    commands:
+      - eng/verify.sh
+
+  build-executables:
+    depends_on: [verify]
+    image: heretical-beaver-damloader-ci:0.1.0
+    pull: false
+    # Optional, repository-scoped, read-only credentials for a private package feed. They are
+    # only materialised when the feed actually needs them, by eng/configure-package-feed-ci.sh,
+    # which never prints or commits them.
+    environment:
+      BEAVER_FEED_CREDENTIALS:
+        from_secret: beaver_nuget_feed_readonly
+    commands:
+      - eng/publish.sh all

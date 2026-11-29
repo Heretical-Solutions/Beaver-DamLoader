@@ -1,0 +1,108 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HereticalSolutions.BeaverDamLoader.ViewModels"
+        x:Class="HereticalSolutions.BeaverDamLoader.Views.Dialogs.NewDownloadDialog"
+        x:DataType="vm:NewDownloadViewModel"
+        Width="640" SizeToContent="WidthAndHeight" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Title="New download">
+  <Border Background="{DynamicResource PipboyBackgroundBrush}" Padding="16">
+    <StackPanel Spacing="10">
+      <TextBlock Text="NEW DOWNLOAD"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                 FontSize="{DynamicResource PipboyFontSizeLarge}"
+                 Foreground="{DynamicResource PipboyPrimaryBrush}" />
+
+      <StackPanel Spacing="3">
+        <TextBlock Text="URL (http or https, absolute)"
+                   FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                   Foreground="{DynamicResource PipboyTextDimBrush}" />
+        <TextBox x:Name="UrlBox"
+                 Text="{Binding Url, Mode=TwoWay}"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+        <StackPanel Spacing="3">
+          <TextBlock Text="Destination folder"
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     Foreground="{DynamicResource PipboyTextDimBrush}" />
+          <TextBox x:Name="DirectoryBox"
+                   Text="{Binding Directory, Mode=TwoWay}"
+                   FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+        </StackPanel>
+        <Button Grid.Column="1" x:Name="BrowseButton"
+                Content="Browse…" VerticalAlignment="Bottom" />
+      </Grid>
+
+      <StackPanel Spacing="3">
+        <TextBlock Text="Filename"
+                   FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                   Foreground="{DynamicResource PipboyTextDimBrush}" />
+        <TextBox x:Name="FilenameBox"
+                 Text="{Binding Filename, Mode=TwoWay}"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+      </StackPanel>
+
+      <TextBlock Text="{Binding FullPath, StringFormat='→ {0}'}"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                 FontSize="{DynamicResource PipboyFontSizeSmall}"
+                 Foreground="{DynamicResource PipboyTextDimBrush}"
+                 TextWrapping="Wrap" />
+
+      <!-- Overwrite safety: the suggested name is offered before an explicit overwrite. -->
+      <Border x:Name="OccupiedPanel" IsVisible="{Binding DestinationExists}"
+              BorderBrush="{DynamicResource PipboyWarningBrush}"
+              BorderThickness="{DynamicResource PipboyThicknessThin}"
+              Padding="8">
+        <StackPanel Spacing="4">
+          <TextBlock Text="This exact path already exists. Starting here replaces it."
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     Foreground="{DynamicResource PipboyWarningBrush}"
+                     TextWrapping="Wrap" />
+          <Button x:Name="UseSafeNameButton"
+                  Content="Use suggested name instead"
+                  FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+          <TextBlock x:Name="SafeNameText"
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     FontSize="{DynamicResource PipboyFontSizeSmall}"
+                     Foreground="{DynamicResource PipboyTextDimBrush}" />
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,180" ColumnSpacing="6">
+        <StackPanel Spacing="3">
+          <TextBlock Text="Expected checksum (optional)"
+                     FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                     Foreground="{DynamicResource PipboyTextDimBrush}" />
+          <TextBox x:Name="ChecksumBox"
+                   Text="{Binding ExpectedChecksum, Mode=TwoWay}"
+                   FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+        </StackPanel>
+        <ComboBox Grid.Column="1" x:Name="AlgorithmBox"
+                  VerticalAlignment="Bottom" />
+      </Grid>
+
+      <CheckBox x:Name="StreamFallbackBox"
+                Content="Allow stream fallback if ranged download is unavailable"
+                IsChecked="{Binding AllowStreamFallback, Mode=TwoWay}"
+                FontFamily="{DynamicResource DamLoaderFontFamilyMono}" />
+
+      <ItemsControl x:Name="ErrorList">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <TextBlock Text="{Binding}"
+                       FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                       Foreground="{DynamicResource PipboyErrorBrush}"
+                       TextWrapping="Wrap" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button x:Name="CancelButton" Content="Cancel" />
+        <Button x:Name="StartButton" Content="Start download" IsEnabled="False" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

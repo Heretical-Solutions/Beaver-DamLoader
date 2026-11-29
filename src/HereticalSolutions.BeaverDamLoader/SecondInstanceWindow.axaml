@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="HereticalSolutions.BeaverDamLoader.SecondInstanceWindow"
+        Width="560" SizeToContent="WidthAndHeight" CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Title="Beaver DamLoader — already running">
+  <Border Background="{DynamicResource PipboyBackgroundBrush}"
+          BorderBrush="{DynamicResource PipboyErrorBrush}"
+          BorderThickness="{DynamicResource PipboyThicknessThin}"
+          Padding="16">
+    <StackPanel Spacing="12">
+      <TextBlock Text="ALREADY RUNNING"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                 FontSize="{DynamicResource PipboyFontSizeLarge}"
+                 Foreground="{DynamicResource PipboyErrorBrush}" />
+
+      <!-- The whole message is selectable text so the pid and catalog path can be copied. -->
+      <SelectableTextBlock x:Name="MessageText"
+                           FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                           Foreground="{DynamicResource PipboyTextBrush}"
+                           TextWrapping="Wrap" />
+
+      <Button x:Name="OkButton"
+              Content="Close"
+              HorizontalAlignment="Right" />
+    </StackPanel>
+  </Border>
+</Window>

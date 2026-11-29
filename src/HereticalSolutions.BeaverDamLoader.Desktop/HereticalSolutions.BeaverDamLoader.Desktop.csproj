@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>HereticalSolutions.BeaverDamLoader.Desktop</AssemblyName>
+    <RootNamespace>HereticalSolutions.BeaverDamLoader.Desktop</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <IsPackable>false</IsPackable>
+    <!-- Self-contained folder publication is the approved package shape (spec 12.2). -->
+    <SelfContained>false</SelfContained>
+    <PublishAot>false</PublishAot>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Declaring every required RID up front makes the committed lock files describe the
+         complete publish graph, so a locked per-RID publish never resolves a runtime graph the
+         lock does not already contain. -->
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-x64;osx-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HereticalSolutions.BeaverDamLoader/HereticalSolutions.BeaverDamLoader.csproj" />
+  </ItemGroup>
+</Project>

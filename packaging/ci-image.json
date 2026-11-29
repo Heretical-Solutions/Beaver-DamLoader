@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "image": "heretical-beaver-damloader-ci:0.1.0",
+  "imageId": "sha256:9d06cfeecc063fb51e01d9b5b10d6765d47291b0176fb585d697a41a1d4c56fd",
+  "base": "mcr.microsoft.com/dotnet/sdk:10.0.301@sha256:ea8bde36c11b6e7eec2656d0e59101d4462f6bd630730f2c8201ed0572b295d5",
+  "dotnetVersion": "10.0.301",
+  "pythonVersion": "3.12.3",
+  "dockerfileSha256": "78358a6b8c9850f8fea1bbe8237b88edc84cb691bdcec3fd8abaab06c721420f",
+  "pull": false
+}

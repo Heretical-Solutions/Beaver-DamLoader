@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="using:HereticalSolutions.BeaverDamLoader.Controls"
+             xmlns:svc="using:HereticalSolutions.BeaverDamLoader.Services"
+             xmlns:vm="using:HereticalSolutions.BeaverDamLoader.ViewModels"
+             x:Class="HereticalSolutions.BeaverDamLoader.Controls.ChunkInspectorView"
+             x:DataType="vm:DetailsViewModel">
+  <DockPanel Margin="12">
+    <!-- Header: aggregation and exact counts, always in text. -->
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,8">
+      <TextBlock Text="{Binding AggregationText}"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                 Foreground="{DynamicResource PipboyTextBrush}"
+                 TextWrapping="Wrap" />
+      <TextBlock Text="{Binding ChunkCountsText}"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                 FontSize="{DynamicResource PipboyFontSizeSmall}"
+                 Foreground="{DynamicResource PipboyTextDimBrush}" />
+      <TextBlock IsVisible="{Binding IsOfflineChunkMap}"
+                 Text="Offline checkpoint: only written and pending states exist here. In-flight, failed and cancelled are live-only states and are never invented."
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                 FontSize="{DynamicResource PipboyFontSizeSmall}"
+                 Foreground="{DynamicResource PipboyWarningBrush}"
+                 TextWrapping="Wrap" />
+    </StackPanel>
+
+    <!-- Legend: colour plus text, never colour alone. -->
+    <UniformGrid DockPanel.Dock="Top"
+                 Columns="5"
+                 Rows="1"
+                 Margin="0,0,0,8"
+                 x:Name="LegendGrid" />
+
+    <!-- The mandatory cube grid, drawn by one control. -->
+    <ctl:ChunkCubeMap DockPanel.Dock="Top"
+                      x:Name="Cubes"
+                      Projection="{Binding ChunkProjection}"
+                      MaxHeight="220"
+                      Margin="0,0,0,8" />
+
+    <!-- Hover / focus read-out for the cube under the pointer or keyboard cursor. -->
+    <TextBlock DockPanel.Dock="Top"
+               x:Name="CellReadout"
+               Text="Point at or focus a cube for its index and byte range."
+               FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+               FontSize="{DynamicResource PipboyFontSizeSmall}"
+               Foreground="{DynamicResource PipboyTextDimBrush}"
+               TextWrapping="Wrap"
+               Margin="0,0,0,8" />
+
+    <!-- Explicit message when there is no map to draw. -->
+    <TextBlock DockPanel.Dock="Top"
+               IsVisible="{Binding !HasChunkMap}"
+               Text="{Binding ChunkExplanation}"
+               FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+               Foreground="{DynamicResource PipboyTextDimBrush}"
+               TextWrapping="Wrap"
+               Margin="0,0,0,8" />
+
+    <!-- Exact list filter -->
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto" Margin="0,8,0,0">
+      <TextBlock Text="Exact chunks:"
+                 VerticalAlignment="Center"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                 Foreground="{DynamicResource PipboyTextDimBrush}" />
+      <ComboBox Grid.Column="1"
+                x:Name="StateFilter"
+                Margin="8,0"
+                HorizontalAlignment="Stretch" />
+      <TextBlock Grid.Column="2"
+                 x:Name="ExactCount"
+                 VerticalAlignment="Center"
+                 FontFamily="{DynamicResource DamLoaderFontFamilyMono}"
+                 Foreground="{DynamicResource PipboyTextDimBrush}"
+                 Text="{Binding ExactChunks.Count, StringFormat='{}{0} rows'}" />
+    </Grid>
+
+    <!-- Virtualized exact chunk list: aggregation never hides an individual chunk. -->
+    <ListBox x:Name="ExactList"
+             ItemsSource="{Binding ExactChunks}"
+             FontFamily="{DynamicResource DamLoaderFontFamilyMono}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="svc:ChunkDetail">
+          <Grid ColumnDefinitions="70,*,130,90" Margin="0,2">
+            <TextBlock Text="{Binding Index, StringFormat='#{0}'}" />
+            <TextBlock Grid.Column="1" Text="{Binding RangeText}" />
+            <TextBlock Grid.Column="2" Text="{Binding LengthText}" />
+            <TextBlock Grid.Column="3" Text="{Binding StateText}" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</UserControl>
